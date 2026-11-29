@@ -1,1 +1,32 @@
+QUERY PLAN
+Limit  (cost=31195.16..31195.21 rows=20 width=50) (actual time=411.669..411.672 rows=20.00 loops=1)
+  Buffers: shared hit=8421 read=14321
+  ->  Sort  (cost=31195.16..31320.19 rows=50012 width=50) (actual time=411.668..411.670 rows=20.00 loops=1)
+"        Sort Key: (round(((sum(p.play_duration_seconds))::numeric / 60.0), 1)) DESC NULLS LAST, a.account_id"
+        Sort Method: top-N heapsort  Memory: 27kB
+        Buffers: shared hit=8421 read=14321
+        ->  HashAggregate  (cost=28989.15..29864.36 rows=50012 width=50) (actual time=398.568..406.629 rows=41767.00 loops=1)
+              Group Key: a.account_id
+              Batches: 1  Memory Usage: 3353kB
+              Buffers: shared hit=8421 read=14321
+              ->  Hash Join  (cost=4239.21..28375.24 rows=122781 width=22) (actual time=43.962..340.235 rows=122930.00 loops=1)
+                    Hash Cond: (p.user_id = a.account_id)
+                    Buffers: shared hit=8421 read=14321
+                    ->  Bitmap Heap Scan on plays p  (cost=2606.94..26420.65 rows=122781 width=8) (actual time=20.030..246.976 rows=122930.00 loops=1)
+                          Recheck Cond: ((played_at >= '2025-12-01 00:00:00'::timestamp without time zone) AND (played_at < '2026-01-01 00:00:00'::timestamp without time zone))
+                          Heap Blocks: exact=21896
+                          Buffers: shared hit=7914 read=14321
+                          ->  Bitmap Index Scan on idx_plays_played_at  (cost=0.00..2576.24 rows=122781 width=0) (actual time=17.029..17.029 rows=122930.00 loops=1)
+                                Index Cond: ((played_at >= '2025-12-01 00:00:00'::timestamp without time zone) AND (played_at < '2026-01-01 00:00:00'::timestamp without time zone))
+                                Index Searches: 1
+                                Buffers: shared hit=2 read=337
+                    ->  Hash  (cost=1007.12..1007.12 rows=50012 width=18) (actual time=23.719..23.720 rows=50012.00 loops=1)
+                          Buckets: 65536  Batches: 1  Memory Usage: 2994kB
+                          Buffers: shared hit=507
+                          ->  Seq Scan on accounts a  (cost=0.00..1007.12 rows=50012 width=18) (actual time=0.027..11.362 rows=50012.00 loops=1)
+                                Buffers: shared hit=507
+Planning:
+  Buffers: shared hit=13 read=5
+Planning Time: 7.901 ms
+Execution Time: 412.646 ms
 
